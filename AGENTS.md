@@ -5,14 +5,14 @@ Next.js App Router frontend for the existing Spring Boot restaurant API. UI copy
 ## Commands
 
 - `pnpm install` (pnpm 11, lockfile committed; no npm/yarn).
-- `pnpm dev` → http://localhost:3000. The backend must be running at http://localhost:8080; almost every screen calls it.
+- `pnpm dev` → http://localhost:3000. The backend must be running at http://localhost:8080 (`BACKEND_URL` overrides it); almost every screen calls it.
 - Verify before finishing: `pnpm lint` (runs bare `eslint`) and `pnpm exec tsc --noEmit`. There is no test suite, formatter, or CI in this repo.
 - After a backend contract change, regenerate types (backend must be up): `pnpm exec openapi-typescript http://localhost:8080/v3/api-docs -o types/api.ts`. Never hand-edit `types/api.ts`; import DTOs as `components["schemas"]["Name"]`.
 
 ## Wiring
 
 - No `src/`. Alias `@/*` → repo root. Most pages are `"use client"` because data fetching is client-side TanStack Query; the only server route is the uploads proxy.
-- The browser calls same-origin `/api/*`; `next.config.ts` rewrites it to `http://localhost:8080/*` (hardcoded). `NEXT_PUBLIC_API_BASE_URL` defaults to `/api`. Do not call port 8080 from the browser or add CORS. `.env` is gitignored and its `BACKEND_URL` is not read anywhere; if the backend moves, update the rewrite and the uploads route.
+- The browser calls same-origin `/api/*`; `next.config.ts` rewrites the leftover paths to `BACKEND_URL` (fallback rewrite, so app routes such as `/api/uploads/*` win). `lib/config/backend.ts` resolves it: `BACKEND_URL` env var first, then `http://prrestv-production.up.railway.app:8080` on Vercel, then `http://localhost:8080` locally. `NEXT_PUBLIC_API_BASE_URL` defaults to `/api`. Do not call port 8080 from the browser or add CORS.
 - `/api/uploads/[...path]` proxies the JWT-protected backend `/uploads/**`. Use `dishImageSrc()` (`lib/utils/dishes.ts`) rather than raw `/uploads/...` URLs, since it rewrites to the proxy.
 - `app/(auth)` = login/register/verify-otp. `app/(dashboard)` = authenticated screens; its layout only checks that a token exists. `app/menu` = static public demo menu with hardcoded prices, not API-backed.
 - One `lib/api` module per resource; query/mutation hooks in `lib/hooks`; Zod schemas in `lib/schemas`; Zustand stores in `lib/stores`; pure helpers in `lib/utils`. Components are grouped by domain (`components/dishes`, `orders`, `tables`, …), with shadcn primitives in `components/ui`.
