@@ -1,0 +1,240 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme {
+  /* Paleta: rojo, naranja y blanco */
+  --color-hub-red: #e11d2e; /* rojo vivo: botones y acción principal */
+  --color-hub-electric-soft: #ea5a00; /* naranja vivo: íconos, enlaces, acentos */
+  --color-hub-neon-red: #b3121f; /* rojo profundo: eliminar / errores */
+  --color-hub-neon-green: #16803a; /* verde: único color extra, solo para "éxito" */
+  --color-hub-orange-bright: #ff8a00; /* naranja claro: fondos de resalte */
+
+  --color-hub-mist: #8b4a3c; /* texto secundario */
+  --color-hub-line: #ffd2b8; /* bordes durazno */
+  --color-hub-prussian: #fff1e8; /* superficies suaves */
+  --color-hub-navy: #ffe0cc; /* hover y selección */
+  --color-hub-twilight: #ffffff;
+  --color-hub-white: #ffffff;
+
+  --color-hub-cream: #fff9f5; /* fondo de la página (casi blanco) */
+  --color-hub-ink: #2a0d0a; /* texto principal */
+  --color-hub-title: #c8102e; /* títulos */
+
+  --animate-mascot: hub-mascot-float 6s ease-in-out infinite,
+    hub-mascot-glow 4.5s ease-in-out infinite;
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plus-jakarta-sans), ui-monospace, SFMono-Regular, monospace;
+  --font-heading: var(--font-playfair-display), Georgia, serif;
+  --font-title: var(--font-playfair-display), Georgia, serif;
+  --font-subtitle: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-background-light: var(--background-light);
+  --color-foreground: var(--foreground);
+  --color-title: var(--title);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: var(--color-hub-cream);
+  --background-light: var(--color-hub-prussian);
+  --foreground: var(--color-hub-ink);
+  --title: var(--color-hub-title);
+
+  --card: #ffffff;
+  --card-foreground: var(--color-hub-ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-hub-ink);
+
+  --primary: var(--color-hub-red);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-hub-prussian);
+  --secondary-foreground: var(--color-hub-ink);
+  --accent: var(--color-hub-navy);
+  --accent-foreground: var(--color-hub-ink);
+  --muted: var(--color-hub-prussian);
+  --muted-foreground: var(--color-hub-mist);
+
+  --destructive: var(--color-hub-neon-red);
+  --destructive-foreground: #ffffff;
+
+  --border: var(--color-hub-line);
+  --input: var(--color-hub-line);
+  --ring: var(--color-hub-electric-soft);
+  --radius: 0.5rem;
+
+  --chart-1: var(--color-hub-red);
+  --chart-2: var(--color-hub-electric-soft);
+  --chart-3: var(--color-hub-neon-red);
+  --chart-4: var(--color-hub-orange-bright);
+  --chart-5: var(--color-hub-line);
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: var(--color-hub-ink);
+  --sidebar-primary: var(--color-hub-red);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--color-hub-navy);
+  --sidebar-accent-foreground: var(--color-hub-ink);
+  --sidebar-border: var(--color-hub-line);
+  --sidebar-ring: var(--color-hub-electric-soft);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background-color: var(--color-hub-red);
+    color: var(--color-hub-white);
+  }
+}
+
+@layer components {
+  .scrollbar-hub {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hub-electric-soft) transparent;
+  }
+  .scrollbar-hub::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-hub::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-hub::-webkit-scrollbar-thumb {
+    background-color: var(--color-hub-electric-soft);
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+  }
+  .scrollbar-hub::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-hub-mist);
+  }
+}
+
+@keyframes hub-mascot-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(-2deg);
+  }
+}
+
+@keyframes hub-mascot-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgb(225 29 46 / 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgb(255 138 0 / 0.5));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mascot {
+    animation: none;
+  }
+}
+
+/* Contenedor de impresión: invisible en pantalla */
+#print-root {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  body > *:not(#print-root),
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block !important;
+    /* Ocupa todo el ancho útil del papel, pero nunca más de 110mm */
+    width: var(--receipt-width, min(100%, 110mm));
+    max-width: 100%;
+    margin: 0 auto;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #print-root,
+  #print-root * {
+    color: #111 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  #print-root article {
+    padding: 8px !important;
+    border-color: #bbb !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
