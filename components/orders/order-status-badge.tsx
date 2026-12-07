@@ -48,10 +48,10 @@ export function OrderStatusBadge({
   }
 
   const label = orderStatusLabel(name as OrderStatusName);
+  const hasColor = !!colorHex && /^#[0-9a-fA-F]{6}$/.test(colorHex);
   const style = ORDER_STATUS_STYLES[name];
 
-  // Estados conocidos: colores fijos del tema
-  if (style) {
+  if (style && !hasColor) {
     return (
       <span
         className={cn(
@@ -66,8 +66,6 @@ export function OrderStatusBadge({
     );
   }
 
-  // Otros estados: usa el colorHex que manda el backend
-  const hasColor = !!colorHex && /^#[0-9a-fA-F]{6}$/.test(colorHex);
   return (
     <span
       className={cn(

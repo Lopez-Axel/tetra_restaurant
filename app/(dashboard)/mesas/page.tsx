@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Armchair, Plus, RefreshCw } from "lucide-react";
+import { useCajaOperational } from "@/lib/hooks/useCaja";
 import { Button } from "@/components/ui/button";
+import { ExportCsvButton } from "@/components/tables/export-csv-button";
+import { statusLabel } from "@/lib/utils/table-status";
 import { TableBoard } from "@/components/tables/table-board";
 import { TableFormDialog } from "@/components/tables/table-form-dialog";
 import { ordersApi } from "@/lib/api/orders";
@@ -65,6 +68,8 @@ export default function MesasPage() {
   );
   const hasOrderQueryError = tableOrdersQueries.some((query) => query.isError);
   const [createOpen, setCreateOpen] = useState(false);
+  const caja = useCajaOperational();
+  const canOperate = caja.data === true && !caja.isError;
 
   return (
     <div className="space-y-6">
@@ -87,7 +92,13 @@ export default function MesasPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportCsvButton data={{
+            filename: "mesas",
+            headers: ["Mesa", "Capacidad", "Estado"],
+            rows: [...tables].sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
+              .map((table) => [table.number, table.capacity, statusLabel(table.status)]),
+          }} />
           <Button
             size="lg"
             variant="outline"
@@ -114,6 +125,7 @@ export default function MesasPage() {
             <Button
               size="lg"
               onClick={() => setCreateOpen(true)}
+              disabled={!canOperate}
               className="w-full sm:w-auto"
             >
               <Plus />
@@ -130,9 +142,9 @@ export default function MesasPage() {
         </p>
       )}
 
-      <TableBoard lockedTableIds={lockedTableIds} />
+      <TableBoard lockedTableIds={lockedTableIds} canOperate={canOperate} />
 
-      <TableFormDialog open={createOpen} onOpenChange={setCreateOpen} />
+      <TableFormDialog open={canOperate && createOpen} onOpenChange={setCreateOpen} />
     </div>
   );
 }

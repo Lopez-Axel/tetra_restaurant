@@ -17,18 +17,18 @@ export const ORDER_STATUS_NAMES: OrderStatusName[] = [
 
 export const ORDER_STATUS_LABELS: Record<OrderStatusName, string> = {
   PENDING: "Pendiente",
-  IN_PROGRESS: "En preparación",
+  IN_PROGRESS: "En proceso",
   SERVED: "Servido",
   CLOSED: "Cerrado",
   CANCELLED: "Cancelado",
 };
 
 export const ORDER_STATUS_DEFAULT_COLORS: Record<OrderStatusName, string> = {
-  PENDING: "#a6aed6",
-  IN_PROGRESS: "#4f3bff",
-  SERVED: "#00e676",
-  CLOSED: "#5b5a7a",
-  CANCELLED: "#ff3b5c",
+  PENDING: "#F59E0B",
+  IN_PROGRESS: "#3B82F6",
+  SERVED: "#10B981",
+  CLOSED: "#6B7280",
+  CANCELLED: "#EF4444",
 };
 
 const FALLBACK_COLOR = "#a6aed6";
@@ -70,4 +70,17 @@ export function resolveOrderStatus(
 
 export function isOpenOrder(name: string | undefined): boolean {
   return name === "PENDING" || name === "IN_PROGRESS" || name === "SERVED";
+}
+export function orderStatusActions(name?: string): {
+  advance: "IN_PROGRESS" | "SERVED";
+  advanceLabel: string;
+} | null {
+  switch (name) {
+    case "PENDING":
+      return { advance: "IN_PROGRESS", advanceLabel: "Poner en proceso" };
+    case "IN_PROGRESS":
+      return { advance: "SERVED", advanceLabel: "Servir pedido" };
+    default:
+      return null;
+  }
 }

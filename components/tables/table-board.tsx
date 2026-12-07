@@ -44,8 +44,10 @@ function robotForStatus(name: string | undefined): StaticImageData | null {
 
 export function TableBoard({
   lockedTableIds,
+  canOperate,
 }: {
   lockedTableIds: ReadonlySet<string>;
+  canOperate: boolean;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -95,7 +97,7 @@ export function TableBoard({
     const fromId = String(event.active.id);
     const toId = event.over ? String(event.over.id) : null;
     setActiveId(null);
-    if (!toId) return;
+    if (!canOperate || !toId || lockedTableIds.has(fromId)) return;
     const table = tables.find((t) => t.id === fromId);
     const target = statuses.find((s) => s.id === toId);
     if (!table || !target) return;
@@ -120,6 +122,7 @@ export function TableBoard({
             statuses={statuses}
             tables={byStatus[status.id ?? ""] ?? []}
             lockedTableIds={lockedTableIds}
+            canOperate={canOperate}
           />
         ))}
       </div>
@@ -139,11 +142,13 @@ function TableColumn({
   statuses,
   tables,
   lockedTableIds,
+  canOperate,
 }: {
   status: TableStatus;
   statuses: TableStatus[];
   tables: RestaurantTableResponse[];
   lockedTableIds: ReadonlySet<string>;
+  canOperate: boolean;
 }) {
   const statusColors = usePreferencesStore((s) => s.statusColors);
   const { setNodeRef, isOver } = useDroppable({
@@ -189,6 +194,7 @@ function TableColumn({
               table={table}
               statuses={statuses}
               statusLocked={lockedTableIds.has(table.id ?? "")}
+              operationsLocked={!canOperate}
             />
           ))
         )}

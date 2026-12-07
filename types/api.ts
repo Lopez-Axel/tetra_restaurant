@@ -68,7 +68,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/payment-statuses/{id}": {
+    "/responsables-caja/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -77,6 +77,22 @@ export interface paths {
         };
         get: operations["findById_2"];
         put: operations["update_2"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payment-statuses/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findById_3"];
+        put: operations["update_3"];
         post?: never;
         delete: operations["delete_2"];
         options?: never;
@@ -91,8 +107,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_3"];
-        put: operations["update_3"];
+        get: operations["findById_4"];
+        put: operations["update_4"];
         post?: never;
         delete: operations["delete_3"];
         options?: never;
@@ -108,7 +124,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        put: operations["update_4"];
+        put: operations["update_5"];
         post?: never;
         delete: operations["delete_4"];
         options?: never;
@@ -123,8 +139,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_4"];
-        put: operations["update_5"];
+        get: operations["findById_5"];
+        put: operations["update_6"];
         post?: never;
         delete: operations["delete_5"];
         options?: never;
@@ -139,8 +155,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_5"];
-        put: operations["update_6"];
+        get: operations["findById_6"];
+        put: operations["update_7"];
         post?: never;
         delete: operations["delete_6"];
         options?: never;
@@ -155,8 +171,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_6"];
-        put: operations["update_7"];
+        get: operations["findById_7"];
+        put: operations["update_8"];
         post?: never;
         delete: operations["delete_7"];
         options?: never;
@@ -171,8 +187,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_7"];
-        put: operations["update_8"];
+        get: operations["findById_8"];
+        put: operations["update_9"];
         post?: never;
         delete: operations["delete_8"];
         options?: never;
@@ -203,8 +219,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_8"];
-        put: operations["update_9"];
+        get: operations["findById_9"];
+        put: operations["update_10"];
         post?: never;
         delete: operations["delete_9"];
         options?: never;
@@ -220,8 +236,24 @@ export interface paths {
             cookie?: never;
         };
         get: operations["get"];
-        put: operations["update_10"];
+        put: operations["update_11"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/me/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["recordActivity"];
         delete?: never;
         options?: never;
         head?: never;
@@ -260,7 +292,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/payments": {
+    "/responsables-caja": {
         parameters: {
             query?: never;
             header?: never;
@@ -270,6 +302,22 @@ export interface paths {
         get: operations["findAll_2"];
         put?: never;
         post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findAll_3"];
+        put?: never;
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -299,9 +347,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_3"];
+        get: operations["findAll_4"];
         put?: never;
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -315,9 +363,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_4"];
+        get: operations["findAll_5"];
         put?: never;
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -347,9 +395,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_5"];
+        get: operations["findAll_6"];
         put?: never;
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -363,9 +411,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_6"];
+        get: operations["findAll_7"];
         put?: never;
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -395,9 +443,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_7"];
+        get: operations["findAll_8"];
         put?: never;
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -411,9 +459,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_8"];
+        get: operations["findAll_9"];
         put?: never;
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -427,9 +475,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_9"];
+        get: operations["findAll_10"];
         put?: never;
-        post: operations["create_9"];
+        post: operations["create_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -475,9 +523,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_10"];
+        get: operations["findAll_11"];
         put?: never;
-        post: operations["create_10"];
+        post: operations["create_11"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["open"];
         delete?: never;
         options?: never;
         head?: never;
@@ -578,6 +642,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/users/{id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["updateRole"];
         trace?: never;
     };
     "/restaurantTable/{tableId}/seats/{seatId}": {
@@ -692,6 +772,22 @@ export interface paths {
         patch: operations["updateSellingPrice"];
         trace?: never;
     };
+    "/caja/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["close"];
+        trace?: never;
+    };
     "/users": {
         parameters: {
             query?: never;
@@ -699,7 +795,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findAll_11"];
+        get: operations["findAll_12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -715,10 +811,26 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_9"];
+        get: operations["findById_10"];
         put?: never;
         post?: never;
         delete: operations["delete_10"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/users/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["directory"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -772,6 +884,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/responsables-caja/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["me_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payments/{id}": {
         parameters: {
             query?: never;
@@ -779,7 +907,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_10"];
+        get: operations["findById_11"];
         put?: never;
         post?: never;
         delete: operations["delete_11"];
@@ -827,7 +955,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["findById_11"];
+        get: operations["findById_12"];
         put?: never;
         post?: never;
         delete: operations["delete_12"];
@@ -948,6 +1076,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/caja": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findAll_13"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["findById_13"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/operativa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["isOpen"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/caja/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/menus/{menuId}/dishes/{menuDishId}": {
         parameters: {
             query?: never;
@@ -1010,7 +1202,7 @@ export interface components {
             /** Format: date-time */
             emailVerifiedAt?: string;
             /** @enum {string} */
-            role?: "WAITER" | "ADMIN" | "CHEF";
+            role?: "CLIENTE" | "CAJA" | "WAITER" | "ADMIN" | "CHEF";
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -1034,6 +1226,35 @@ export interface components {
         UpdateTableStatusRequest: {
             /** Format: uuid */
             statusId: string;
+        };
+        UpdateResponsableCajaRequest: {
+            documentType?: string;
+            documentNumber?: string;
+            phone?: string;
+            address?: string;
+            position?: string;
+            emergencyContactName?: string;
+            emergencyContactPhone?: string;
+            active?: boolean;
+        };
+        ResponsableCajaResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            userId?: string;
+            firstName?: string;
+            lastName?: string;
+            email?: string;
+            documentType?: string;
+            documentNumber?: string;
+            phone?: string;
+            address?: string;
+            position?: string;
+            emergencyContactName?: string;
+            emergencyContactPhone?: string;
+            active?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
         };
         PaymentStatusRequest: {
             /** @enum {string} */
@@ -1217,6 +1438,17 @@ export interface components {
             /** Format: int64 */
             receiptCounter?: number;
         };
+        CreateResponsableCajaRequest: {
+            /** Format: uuid */
+            userId: string;
+            documentType?: string;
+            documentNumber?: string;
+            phone?: string;
+            address?: string;
+            position?: string;
+            emergencyContactName?: string;
+            emergencyContactPhone?: string;
+        };
         PaymentCreateRequest: {
             /** Format: uuid */
             orderId: string;
@@ -1326,6 +1558,22 @@ export interface components {
             createdBy?: components["schemas"]["AuditUserDTO"];
             updatedBy?: components["schemas"]["AuditUserDTO"];
         };
+        CajaResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** Format: uuid */
+            responsableId?: string;
+            responsableName?: string;
+            responsableDocument?: string;
+            status?: string;
+            /** Format: date-time */
+            openedAt?: string;
+            /** Format: date-time */
+            closedAt?: string;
+            monto?: number;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         VerifyOtpRequest: {
             /** Format: email */
             email: string;
@@ -1370,6 +1618,10 @@ export interface components {
             /** Format: date-time */
             resetAt?: string;
         };
+        UpdateUserRoleRequest: {
+            /** @enum {string} */
+            role: "CLIENTE" | "CAJA" | "WAITER" | "ADMIN" | "CHEF";
+        };
         UpdateSeatRequest: {
             occupied: boolean;
         };
@@ -1390,6 +1642,12 @@ export interface components {
         };
         SellingPriceRequest: {
             sellingPrice: number;
+        };
+        UserDirectoryResponse: {
+            user?: components["schemas"]["UserResponse"];
+            online?: boolean;
+            /** Format: date-time */
+            sessionStartedAt?: string;
         };
         TableStatusHistoryResponse: {
             statusName?: string;
@@ -1777,12 +2035,60 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PaymentStatusResponse"];
+                    "*/*": components["schemas"]["ResponsableCajaResponse"];
                 };
             };
         };
     };
     update_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateResponsableCajaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResponsableCajaResponse"];
+                };
+            };
+        };
+    };
+    findById_3: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PaymentStatusResponse"];
+                };
+            };
+        };
+    };
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1828,7 +2134,7 @@ export interface operations {
             };
         };
     };
-    findById_3: {
+    findById_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1850,7 +2156,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1896,7 +2202,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -1942,7 +2248,7 @@ export interface operations {
             };
         };
     };
-    findById_4: {
+    findById_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -1964,7 +2270,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2010,7 +2316,7 @@ export interface operations {
             };
         };
     };
-    findById_5: {
+    findById_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2032,7 +2338,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2078,7 +2384,7 @@ export interface operations {
             };
         };
     };
-    findById_6: {
+    findById_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2100,7 +2406,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2146,7 +2452,7 @@ export interface operations {
             };
         };
     };
-    findById_7: {
+    findById_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2168,7 +2474,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -2262,7 +2568,7 @@ export interface operations {
             };
         };
     };
-    findById_8: {
+    findById_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -2284,7 +2590,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -2350,7 +2656,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -2371,6 +2677,24 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["BusinessSettingsDTO"];
                 };
+            };
+        };
+    };
+    recordActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -2464,6 +2788,50 @@ export interface operations {
     };
     findAll_2: {
         parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResponsableCajaResponse"][];
+                };
+            };
+        };
+    };
+    create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateResponsableCajaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResponsableCajaResponse"];
+                };
+            };
+        };
+    };
+    findAll_3: {
+        parameters: {
             query: {
                 status?: "PENDING" | "CLOSED" | "CONFIRMED" | "FAILED" | "EXPIRED";
                 pageable: components["schemas"]["Pageable"];
@@ -2485,7 +2853,7 @@ export interface operations {
             };
         };
     };
-    create_2: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -2535,7 +2903,7 @@ export interface operations {
             };
         };
     };
-    findAll_3: {
+    findAll_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2555,7 +2923,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -2579,7 +2947,7 @@ export interface operations {
             };
         };
     };
-    findAll_4: {
+    findAll_5: {
         parameters: {
             query: {
                 tableId?: string;
@@ -2602,7 +2970,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -2674,7 +3042,7 @@ export interface operations {
             };
         };
     };
-    findAll_5: {
+    findAll_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2694,7 +3062,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -2718,7 +3086,7 @@ export interface operations {
             };
         };
     };
-    findAll_6: {
+    findAll_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2738,7 +3106,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -2810,7 +3178,7 @@ export interface operations {
             };
         };
     };
-    findAll_7: {
+    findAll_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2830,7 +3198,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -2854,7 +3222,7 @@ export interface operations {
             };
         };
     };
-    findAll_8: {
+    findAll_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -2874,7 +3242,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -2898,7 +3266,7 @@ export interface operations {
             };
         };
     };
-    findAll_9: {
+    findAll_10: {
         parameters: {
             query?: {
                 analysis?: boolean;
@@ -2920,7 +3288,7 @@ export interface operations {
             };
         };
     };
-    create_9: {
+    create_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -3021,7 +3389,7 @@ export interface operations {
             };
         };
     };
-    findAll_10: {
+    findAll_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -3041,7 +3409,7 @@ export interface operations {
             };
         };
     };
-    create_10: {
+    create_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -3061,6 +3429,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CategoryDTO"];
+                };
+            };
+        };
+    };
+    open: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CajaResponse"];
                 };
             };
         };
@@ -3213,6 +3601,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["DatabaseResetResponse"];
+                };
+            };
+        };
+    };
+    updateRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserRoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserResponse"];
                 };
             };
         };
@@ -3388,7 +3802,27 @@ export interface operations {
             };
         };
     };
-    findAll_11: {
+    close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CajaResponse"];
+                };
+            };
+        };
+    };
+    findAll_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -3408,7 +3842,7 @@ export interface operations {
             };
         };
     };
-    findById_9: {
+    findById_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -3447,6 +3881,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    directory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserDirectoryResponse"][];
+                };
             };
         };
     };
@@ -3514,7 +3968,27 @@ export interface operations {
             };
         };
     };
-    findById_10: {
+    me_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ResponsableCajaResponse"];
+                };
+            };
+        };
+    };
+    findById_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -3600,7 +4074,7 @@ export interface operations {
             };
         };
     };
-    findById_11: {
+    findById_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -3786,6 +4260,88 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CostAnalysisDTO"];
+                };
+            };
+        };
+    };
+    findAll_13: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CajaResponse"][];
+                };
+            };
+        };
+    };
+    findById_13: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CajaResponse"];
+                };
+            };
+        };
+    };
+    isOpen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": boolean;
+                };
+            };
+        };
+    };
+    current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CajaResponse"];
                 };
             };
         };

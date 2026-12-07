@@ -395,6 +395,7 @@ export default function IngredientesPage() {
                 ) : (
                   <IngredientsTable
                     ingredients={visibleRows}
+                    allIngredients={ingredients}
                     filter={filter}
                     lowStockIds={lowStockIds}
                     lowStockState={lowStockState}

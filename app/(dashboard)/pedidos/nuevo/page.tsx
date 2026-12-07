@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { useCajaOperational } from "@/lib/hooks/useCaja";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -48,6 +49,8 @@ function NuevoPedidoView() {
   const tables = tablesQuery.data ?? [];
   const { catalog, isLoading } = useOrderCatalog();
   const createOrder = useCreateOrder();
+  const caja = useCajaOperational();
+  const canOperate = caja.data === true && !caja.isError;
 
   const [tableId, setTableId] = useState<string | undefined>(preselectTable);
   const seatsQuery = useTableSeats(tableId ?? "");
@@ -154,6 +157,7 @@ function NuevoPedidoView() {
   };
 
   const submit = () => {
+    if (!canOperate) return;
     if (!tableId) {
       toast.error("Selecciona una mesa");
       return;
@@ -234,7 +238,7 @@ function NuevoPedidoView() {
         </div>
         <Button
           onClick={submit}
-          disabled={createOrder.isPending}
+          disabled={!canOperate || createOrder.isPending}
           data-icon="inline-start"
         >
           <Plus />
@@ -464,7 +468,7 @@ function NuevoPedidoView() {
             <Button
               size="lg"
               onClick={submit}
-              disabled={createOrder.isPending}
+              disabled={!canOperate || createOrder.isPending}
             >
               {createOrder.isPending ? "Creando..." : "Crear pedido"}
             </Button>

@@ -16,11 +16,15 @@ export const authApi = {
       body: JSON.stringify(body),
     });
   },
-  login(body: components["schemas"]["LoginRequest"]) {
-    return apiFetch<AuthResponse>("/auth/login", {
-      method: "POST",
-      body: JSON.stringify(body),
-    });
+  login(body: components["schemas"]["LoginRequest"], skipRefresh = false) {
+    return apiFetch<AuthResponse>(
+      "/auth/login",
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      },
+      skipRefresh
+    );
   },
   refresh(refreshToken: string) {
     return apiFetch<AuthResponse>(

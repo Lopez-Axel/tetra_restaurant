@@ -5,7 +5,7 @@ import { persist } from "zustand/middleware";
 import type { components } from "@/types/api";
 
 type UserResponse = components["schemas"]["UserResponse"];
-export type Role = "WAITER" | "CHEF" | "ADMIN";
+export type Role = "CLIENTE" | "CAJA" | "WAITER" | "CHEF" | "ADMIN";
 
 interface AuthSession {
   accessToken?: string;

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Minus, Pencil, Plus, PlusCircle, Trash2 } from "lucide-react";
+import { useCajaOperational } from "@/lib/hooks/useCaja";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -36,7 +37,7 @@ import {
 } from "@/lib/stores/split-accounts";
 import { formatDateTime } from "@/lib/utils/dates";
 import { formatAmount } from "@/lib/utils/money";
-import { isOpenOrder } from "@/lib/utils/order-status";
+import { isOpenOrder, orderStatusActions } from "@/lib/utils/order-status";
 import type { components } from "@/types/api";
 
 type OrderDetailResponse = components["schemas"]["OrderDetailResponse"];
@@ -48,6 +49,8 @@ export default function PedidoDetallePage() {
 
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
+  const caja = useCajaOperational();
+  const canOperate = caja.data === true && !caja.isError;
   const splitSnapshot = useSplitAccountsStore(
     (state) => state.orderSplitsById[id]
   );
@@ -119,7 +122,10 @@ export default function PedidoDetallePage() {
   );
   const open = isOpenOrder(order.orderStatusName);
   const canEditDetails =
-    open && (user?.role === "WAITER" || user?.role === "ADMIN");
+    canOperate && open &&
+    (user?.role === "CAJA" ||
+      user?.role === "WAITER" ||
+      user?.role === "ADMIN");
   const hasSplitAccounts = !!splitSnapshot && splitSnapshot.accountCount > 1;
 
   return (
@@ -144,7 +150,7 @@ export default function PedidoDetallePage() {
       <div className="flex flex-wrap gap-2">
         <Button
           onClick={() => setStatusOpen(true)}
-          disabled={updateStatus.isPending}
+          disabled={!canOperate || !orderStatusActions(order.orderStatusName) || updateStatus.isPending}
           data-icon="inline-start"
         >
           <Pencil />
@@ -157,7 +163,7 @@ export default function PedidoDetallePage() {
               setAddDishAccountIndex(null);
               setAddDishOpen(true);
             }}
-            disabled={!open}
+            disabled={!canOperate || !open}
             data-icon="inline-start"
           >
             <PlusCircle />
@@ -168,6 +174,7 @@ export default function PedidoDetallePage() {
           <Button
             variant="outline"
             onClick={() => setDeleteOpen(true)}
+            disabled={!canOperate}
             data-icon="inline-start"
           >
             <Trash2 />
@@ -263,7 +270,7 @@ export default function PedidoDetallePage() {
                           setAddDishAccountIndex(accountIndex);
                           setAddDishOpen(true);
                         }}
-                        disabled={!open}
+                        disabled={!canOperate || !open}
                         data-icon="inline-start"
                       >
                         <PlusCircle />
@@ -339,7 +346,11 @@ export default function PedidoDetallePage() {
                   : "No hay líneas en este pedido"}
               </p>
             ) : (
-              <Table>
+              <Table exportData={{
+                filename: `pedido-${id}`,
+                headers: ["Plato", "Cantidad", "Precio unitario (BOB)", "Subtotal (BOB)"],
+                rows: details.map((line) => [line.dishName, line.quantity, line.unitPrice, line.subtotal]),
+              }}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Plato</TableHead>
@@ -455,14 +466,14 @@ export default function PedidoDetallePage() {
       </div>
 
       <ChangeOrderStatusDialog
-        open={statusOpen}
+        open={canOperate && statusOpen}
         onOpenChange={setStatusOpen}
         orderId={id}
         currentStatusName={order.orderStatusName}
       />
 
       <AddDishDialog
-        open={addDishOpen}
+        open={canOperate && addDishOpen}
         onOpenChange={(nextOpen) => {
           setAddDishOpen(nextOpen);
           if (!nextOpen) setAddDishAccountIndex(null);
@@ -485,7 +496,7 @@ export default function PedidoDetallePage() {
         }}
       />
 
-      {editingDetail && (
+      {canOperate && editingDetail && (
         <EditOrderDetailDialog
           open
           onOpenChange={(nextOpen) => {
@@ -496,7 +507,7 @@ export default function PedidoDetallePage() {
       )}
 
       <ConfirmDialog
-        open={!!deletingDetail}
+        open={canOperate && !!deletingDetail}
         onOpenChange={(nextOpen) => {
           if (!nextOpen && !deleteOrderDetail.isPending) {
             setDeletingDetail(null);
@@ -525,7 +536,7 @@ export default function PedidoDetallePage() {
       />
 
       <ConfirmDialog
-        open={deleteOpen}
+        open={canOperate && deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Eliminar pedido"
         description="El pedido se eliminará de forma lógica. Esta acción no se puede deshacer."

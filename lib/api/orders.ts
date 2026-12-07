@@ -29,8 +29,8 @@ function ordersQuery(params: OrdersListParams = {}): string {
 }
 
 export const ordersApi = {
-  list(params: OrdersListParams = {}) {
-    return apiFetch<PageOrderResponse>(`/orders${ordersQuery(params)}`);
+  list(params: OrdersListParams = {}, signal?: AbortSignal) {
+    return apiFetch<PageOrderResponse>(`/orders${ordersQuery(params)}`, { signal });
   },
   my(params: Omit<OrdersListParams, "tableId"> = {}) {
     return apiFetch<PageOrderResponse>(`/orders/my${ordersQuery(params)}`);

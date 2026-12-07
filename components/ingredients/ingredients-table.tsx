@@ -81,6 +81,7 @@ function InventoryStatusBadge({
 
 interface IngredientsTableProps {
   ingredients: Ingredient[];
+  allIngredients: Ingredient[];
   filter: InventoryFilter;
   lowStockIds: Set<string>;
   lowStockState: LowStockState;
@@ -92,6 +93,7 @@ interface IngredientsTableProps {
 
 export function IngredientsTable({
   ingredients,
+  allIngredients,
   filter,
   lowStockIds,
   lowStockState,
@@ -235,10 +237,23 @@ export function IngredientsTable({
     [lowStockIds, lowStockState, onDelete, onEdit]
   );
 
+  const exportRow = (ingredient: Ingredient) => [
+    ingredient.name, ingredient.unitAbbreviation, ingredient.currentStock, ingredient.minimumStock,
+    lowStockState === "ready" && ingredient.id
+      ? lowStockIds.has(ingredient.id) ? "Stock bajo" : "En stock"
+      : undefined,
+  ];
+
   const onSortChange = (next: DataTableSort | undefined) => changeSort(next);
 
   return (
     <DataTable
+      exportData={{
+        filename: "ingredientes",
+        headers: ["Ingrediente", "Unidad", "Stock actual", "Stock mínimo", "Estado"],
+        rows: sortedIngredients.map(exportRow),
+        allRows: sortIngredients(allIngredients, sort).map(exportRow),
+      }}
       columns={columns}
       data={pageRows}
       getRowId={(row) => row.id ?? row.name ?? "ingrediente"}

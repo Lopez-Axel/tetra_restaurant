@@ -2,23 +2,33 @@
 
 import * as React from "react"
 import { cn } from "cn"
+import { ExportCsvButton } from "@/components/tables/export-csv-button"
+import type { CsvExport } from "@/lib/utils/csv"
 
 function Table({
   className,
   containerClassName,
+  exportData,
   ...props
-}: React.ComponentProps<"table"> & { containerClassName?: string }) {
+}: React.ComponentProps<"table"> & { containerClassName?: string; exportData?: CsvExport }) {
   return (
-    <div
-      data-slot="table-container"
-      className={cn("relative w-full overflow-x-auto", containerClassName)}
-    >
-      <table
-        data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
-        {...props}
-      />
-    </div>
+    <>
+      {exportData && (
+        <div className="flex justify-end p-3">
+          <ExportCsvButton data={exportData} />
+        </div>
+      )}
+      <div
+        data-slot="table-container"
+        className={cn("relative w-full overflow-x-auto", containerClassName)}
+      >
+        <table
+          data-slot="table"
+          className={cn("w-full caption-bottom text-sm", className)}
+          {...props}
+        />
+      </div>
+    </>
   )
 }
 

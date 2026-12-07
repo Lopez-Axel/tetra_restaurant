@@ -39,6 +39,7 @@ const PRESET_COLORS = [
 export default function EstadosMesaPage() {
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
+  const statusColors = usePreferencesStore((state) => state.statusColors);
 
   const statusesQuery = useTableStatuses();
   const deleteStatus = useDeleteTableStatus();
@@ -78,7 +79,14 @@ export default function EstadosMesaPage() {
 
       <Card className="py-0">
         <CardContent className="px-0">
-          <Table>
+          <Table exportData={{
+            filename: "estados-de-mesa",
+            headers: ["Estado", "Clave", "Color del tablero"],
+            rows: statuses.map((status) => {
+              const display = resolveTableStatus(status.name, statuses, statusColors);
+              return [display.label, status.name, display.color];
+            }),
+          }}>
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-4">Estado</TableHead>

@@ -17,6 +17,7 @@ import {
 import { ordersApi, type OrdersListParams } from "@/lib/api/orders";
 import { orderQueryKeys } from "@/lib/hooks/useOrders";
 import { usePagination } from "@/lib/hooks/usePagination";
+import { collectExportPages } from "@/lib/utils/csv";
 import { formatDateTime } from "@/lib/utils/dates";
 import { formatAmount } from "@/lib/utils/money";
 import {
@@ -132,6 +133,20 @@ export function OrdersTable({ variant = "all", tableId }: OrdersTableProps) {
   const pageCount = query.data?.totalPages ?? 0;
   const totalElements = query.data?.totalElements ?? 0;
 
+  async function exportOrders(filtered: boolean) {
+    const params = { sort: [...(allParams.sort ?? ["dateTime,desc"]), "id,asc"] };
+    const orders = await collectExportPages((page, size) => variant === "my"
+      ? ordersApi.my({ ...params, page, size })
+      : ordersApi.list({ ...params, tableId: filtered ? tableId : undefined, page, size })
+    );
+    return orders
+      .filter((order) => !filtered || statusFilter === "ALL" || order.orderStatusName === statusFilter)
+      .map((order) => [
+        order.tableNumber, formatDateTime(order.dateTime), order.waiterName,
+        orderStatusLabel(order.orderStatusName), order.total,
+      ]);
+  }
+
   const onSortChange = (next: DataTableSort | undefined) => changeSort(next);
 
   return (
@@ -191,6 +206,12 @@ export function OrdersTable({ variant = "all", tableId }: OrdersTableProps) {
       </div>
 
       <DataTable
+        exportData={{
+          filename: variant === "my" ? "mis-pedidos" : "pedidos",
+          headers: ["Mesa", "Fecha", "Mozo", "Estado", "Total (BOB)"],
+          rows: () => exportOrders(true),
+          allRows: () => exportOrders(false),
+        }}
         columns={columns}
         data={filteredRows}
         getRowId={(row) => row.id ?? String(row.tableNumber)}

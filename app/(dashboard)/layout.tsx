@@ -17,9 +17,11 @@ import {
   Ruler,
   Settings,
   ShoppingCart,
+  UserCog,
   UserRound,
   Users,
   UtensilsCrossed,
+  Wallet,
 } from "lucide-react";
 import { cn } from "cn";
 import type { components } from "@/types/api";
@@ -31,17 +33,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useCajaOperational } from "@/lib/hooks/useCaja";
+import { useUserPresence } from "@/lib/hooks/useUsers";
 import { BRAND_NAME } from "@/lib/brand";
-import { useAuthStore } from "@/lib/stores/auth";
+import { useAuthStore, type Role } from "@/lib/stores/auth";
 
 type UserResponse = components["schemas"]["UserResponse"];
-type Role = "WAITER" | "CHEF" | "ADMIN";
 
 interface NavItem {
   href: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   roles: Role[];
+  hidden?: boolean;
 }
 
 interface NavSection {
@@ -49,7 +53,9 @@ interface NavSection {
   items: NavItem[];
 }
 
-const ALL_ROLES: Role[] = ["WAITER", "CHEF", "ADMIN"];
+const ALL_ROLES: Role[] = ["CLIENTE", "CAJA", "WAITER", "CHEF", "ADMIN"];
+const STAFF_ROLES: Role[] = ["CAJA", "WAITER", "CHEF", "ADMIN"];
+const SALON_ROLES: Role[] = ["CAJA", "WAITER", "ADMIN"];
 
 const NAV_SECTIONS: NavSection[] = [
   {
@@ -62,21 +68,28 @@ const NAV_SECTIONS: NavSection[] = [
   {
     label: "Operación",
     items: [
-      { href: "/mesas", label: "Mesas", icon: UtensilsCrossed, roles: ["WAITER", "ADMIN"] },
-      { href: "/pedidos", label: "Pedidos", icon: ShoppingCart, roles: ALL_ROLES },
-      { href: "/pedidos/mis-pedidos", label: "Mis pedidos", icon: ClipboardList, roles: ["WAITER", "ADMIN"] },
-      { href: "/pagos", label: "Pagos", icon: Receipt, roles: ["WAITER", "ADMIN"] },
-      { href: "/historial", label: "Historial", icon: History, roles: ["WAITER", "ADMIN"] },
+      { href: "/mesas", label: "Mesas", icon: UtensilsCrossed, roles: ["CLIENTE", "CAJA", "WAITER", "ADMIN"] },
+      { href: "/pedidos", label: "Pedidos", icon: ShoppingCart, roles: STAFF_ROLES },
+      { href: "/pedidos/mis-pedidos", label: "Mis pedidos", icon: ClipboardList, roles: ["CLIENTE", "CAJA", "WAITER", "ADMIN"] },
+      { href: "/pagos", label: "Pagos", icon: Receipt, roles: SALON_ROLES },
+      { href: "/historial", label: "Historial", icon: History, roles: SALON_ROLES },
+    ],
+  },
+  {
+    label: "Caja",
+    items: [
+      { href: "/caja", label: "Caja", icon: Wallet, roles: ["CAJA", "ADMIN"] },
+      { href: "/responsables-caja", label: "Responsables de caja", icon: UserCog, roles: ["CAJA", "ADMIN"] },
     ],
   },
   {
     label: "Menú",
     items: [
       { href: "/platos", label: "Platos", icon: ChefHat, roles: ALL_ROLES },
-      { href: "/menus", label: "Menús", icon: FolderTree, roles: ["ADMIN", "WAITER"] },
+      { href: "/menus", label: "Menús", icon: FolderTree, roles: ["CAJA", "WAITER", "ADMIN"] },
       { href: "/categorias", label: "Categorías", icon: FolderTree, roles: ["ADMIN"] },
-      { href: "/ingredientes", label: "Ingredientes", icon: Boxes, roles: ["CHEF", "ADMIN"] },
-      { href: "/unidades-medida", label: "Unidades de medida", icon: Ruler, roles: ["ADMIN"] },
+      { href: "/ingredientes", label: "Ingredientes", icon: Boxes, roles: ["CHEF", "ADMIN"], hidden: true },
+      { href: "/unidades-medida", label: "Unidades de medida", icon: Ruler, roles: ["ADMIN"], hidden: true },
     ],
   },
   {
@@ -112,7 +125,7 @@ function NavList({
   return (
     <>
       {NAV_SECTIONS.filter((section) =>
-        section.items.some((item) => hasRole(role, item.roles))
+        section.items.some((item) => !item.hidden && hasRole(role, item.roles))
       ).map((section) => (
         <div key={section.label}>
           <p className="mb-2 px-2 font-subtitle text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
@@ -120,7 +133,7 @@ function NavList({
           </p>
           <ul className="space-y-1">
             {section.items
-              .filter((item) => hasRole(role, item.roles))
+              .filter((item) => !item.hidden && hasRole(role, item.roles))
               .map((item) => {
                 const active = isActive(pathname, item.href);
                 return (
@@ -224,6 +237,8 @@ export default function DashboardLayout({
   // El menú móvil se cierra solo al cambiar de ruta: el estado guarda la ruta
   // en la que se abrió y el panel solo queda visible si sigue siendo la actual.
   const mobileOpen = mobileMenu.open && mobileMenu.path === pathname;
+  useUserPresence(hasHydrated && !!accessToken);
+  const caja = useCajaOperational(hasHydrated && !!accessToken, true);
 
   useEffect(() => {
     if (hasHydrated && !accessToken) {
@@ -308,6 +323,18 @@ export default function DashboardLayout({
         </header>
 
         <main className="min-w-0 flex-1 overflow-y-auto bg-background p-6">
+          {(caja.data === false || caja.isError) && (
+            <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
+              <p>
+                {caja.isError
+                  ? "No se pudo verificar la caja. Las operaciones están pausadas."
+                  : "Caja cerrada. Abre un turno para operar con pedidos, mesas y pagos."}
+              </p>
+              {(role === "CAJA" || role === "ADMIN") && pathname !== "/caja" && (
+                <Link href="/caja" className="font-medium text-primary underline underline-offset-4">Ir a caja</Link>
+              )}
+            </div>
+          )}
           {children}
         </main>
       </div>

@@ -12,7 +12,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useUpdateOrderStatus } from "@/lib/hooks/useOrders";
 import {
-  ORDER_STATUS_NAMES,
+  orderStatusActions,
   orderStatusLabel,
   resolveOrderStatus,
   type OrderStatusName,
@@ -40,9 +40,8 @@ export function ChangeOrderStatusDialog({
     if (open) setPicked(undefined);
   }
 
-  const options = ORDER_STATUS_NAMES.filter(
-    (name) => name !== "CLOSED" && name !== currentStatusName
-  ) as OrderStatusName[];
+  const actions = orderStatusActions(currentStatusName);
+  const options: OrderStatusName[] = actions ? [actions.advance, "CANCELLED"] : [];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -86,9 +85,9 @@ export function ChangeOrderStatusDialog({
             Cancelar
           </Button>
           <Button
-            disabled={!picked || updateStatus.isPending}
+            disabled={!picked || !options.includes(picked) || updateStatus.isPending}
             onClick={() => {
-              if (!picked) return;
+              if (!picked || !options.includes(picked)) return;
               updateStatus.mutate(
                 { id: orderId, statusName: picked },
                 { onSuccess: () => onOpenChange(false) }

@@ -27,6 +27,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { paymentsApi } from "@/lib/api/payments";
+import { collectExportPages } from "@/lib/utils/csv";
 import { useConfirmedPayments } from "@/lib/hooks/useHistory";
 import {
   daysAgoInput,
@@ -201,6 +203,21 @@ function DayHistory({ day, onDayChange }: { day: string; onDayChange: (v: string
     [date, query.data, direction]
   );
   const summary = summarize(payments);
+  const exportRow = (payment: (typeof payments)[number]) => [
+    payment.paymentDate, payment.receiptNumber, payment.payeeName,
+    paymentMethodLabel(payment.paymentMethod), describeItems(payment), payment.amount,
+  ];
+  const exportData = {
+    filename: "historial-de-cobros",
+    headers: ["Fecha", "Recibo", "Cliente", "Método", "Platos", "Total (BOB)"],
+    rows: payments.map(exportRow),
+    allRows: async () => {
+      const allPayments = await collectExportPages((page, size) => paymentsApi.list({
+        page, size, status: "CONFIRMED", sort: ["paymentDate,desc", "id,asc"],
+      }));
+      return sortByTime(allPayments, direction).map(exportRow);
+    },
+  };
 
   return (
     <div className="space-y-4">
@@ -225,7 +242,7 @@ function DayHistory({ day, onDayChange }: { day: string; onDayChange: (v: string
         </p>
       )}
 
-      {payments.length > 0 && (
+      {query.isSuccess && (
         <Card className="bg-card py-0 ring-1 ring-border">
           <CardContent className="p-0">
             <div className="flex justify-end border-b border-border p-3">
@@ -239,7 +256,7 @@ function DayHistory({ day, onDayChange }: { day: string; onDayChange: (v: string
               </Button>
             </div>
             <div className="overflow-x-auto">
-              <Table>
+              <Table exportData={exportData}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Hora</TableHead>

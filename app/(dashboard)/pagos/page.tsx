@@ -13,6 +13,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useCajaOperational } from "@/lib/hooks/useCaja";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -51,6 +52,8 @@ import {
 import { useOrder, useOrderDetails } from "@/lib/hooks/useOrders";
 import { useAuthStore } from "@/lib/stores/auth";
 import { usePaymentsUiStore } from "@/lib/stores/payments";
+import { paymentsApi } from "@/lib/api/payments";
+import { collectExportPages } from "@/lib/utils/csv";
 import { BRAND_NAME } from "@/lib/brand";
 import { PAYMENT_STATUSES } from "@/lib/schemas/payments";
 import { formatDateTime } from "@/lib/utils/dates";
@@ -511,6 +514,7 @@ function QrCodeDialog({
 function PaymentActions({
   payment,
   isAdmin,
+  canOperate,
   onShowQr,
   onConfirm,
   onFail,
@@ -520,6 +524,7 @@ function PaymentActions({
 }: {
   payment: PaymentResponse;
   isAdmin: boolean;
+  canOperate: boolean;
   onShowQr: () => void;
   onConfirm: () => void;
   onFail: () => void;
@@ -542,6 +547,7 @@ function PaymentActions({
             variant="outline"
             className="h-9 gap-2 px-3 text-sm"
             onClick={onShowQr}
+            disabled={!canOperate}
           >
             <QrCode className="size-4" />
             Ver QR
@@ -552,6 +558,7 @@ function PaymentActions({
           <Button
             className="h-9 gap-2 bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-700"
             onClick={onConfirm}
+            disabled={!canOperate}
           >
             <Check className="size-4" />
             Aceptar
@@ -563,6 +570,7 @@ function PaymentActions({
             variant="outline"
             className="h-9 gap-2 border-destructive/50 px-3 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={onFail}
+            disabled={!canOperate}
           >
             <X className="size-4" />
             Fallido
@@ -596,6 +604,7 @@ function PaymentActions({
             variant="outline"
             className="h-9 gap-2 border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={onDelete}
+            disabled={!canOperate}
           >
             <Trash2 className="size-4" />
             Eliminar
@@ -624,6 +633,8 @@ export default function PagosPage() {
     sort: ["paymentDate,desc"],
   });
   const failPayment = useFailPayment();
+  const caja = useCajaOperational();
+  const canOperate = caja.data === true && !caja.isError;
   const deletePayment = useDeletePayment();
   const [createOpen, setCreateOpen] = useState(false);
   const [confirming, setConfirming] = useState<PaymentResponse | null>(null);
@@ -639,7 +650,7 @@ export default function PagosPage() {
   const [receiptPaymentId, setReceiptPaymentId] = useState<string | null>(null);
   const [qrPayment, setQrPayment] = useState<PaymentResponse | null>(null);
 
-  const payments = (paymentsQuery.data?.content ?? []).filter((payment) => {
+  function matchesSearch(payment: PaymentResponse) {
     const query = search.trim().toLocaleLowerCase();
     if (!query) return true;
     return [
@@ -649,7 +660,20 @@ export default function PagosPage() {
       payment.bankReference,
       payment.payeeName,
     ].some((value) => value?.toLocaleLowerCase().includes(query));
-  });
+  }
+  const payments = (paymentsQuery.data?.content ?? []).filter(matchesSearch);
+
+  async function exportPayments(filtered: boolean) {
+    const rows = await collectExportPages((page, size) => paymentsApi.list({
+      page, size, status: filtered ? status ?? undefined : undefined, sort: ["paymentDate,desc", "id,asc"],
+    }));
+    return (filtered ? rows.filter(matchesSearch) : rows).map((payment) => [
+      payment.receiptNumber ?? payment.id, payment.orderId, payment.payeeName,
+      paymentMethodLabel(payment.paymentMethod), payment.amount, paymentStatusLabel(payment.status),
+      formatDateTime(payment.paymentDate ?? payment.expiresAt),
+    ]);
+  }
+
   const totalElements = paymentsQuery.data?.totalElements ?? 0;
   const totalPages = paymentsQuery.data?.totalPages ?? 0;
   const currentPageAmount = payments.reduce(
@@ -684,6 +708,7 @@ export default function PagosPage() {
         <Button
           size="lg"
           onClick={() => setCreateOpen(true)}
+          disabled={!canOperate}
           data-icon="inline-start"
           className="w-full sm:w-auto"
         >
@@ -763,7 +788,12 @@ export default function PagosPage() {
           ) : (
             <>
               <div className="rounded-lg border">
-                <Table containerClassName="max-h-[65vh]">
+                <Table containerClassName="max-h-[65vh]" exportData={{
+                  filename: "pagos",
+                  headers: ["Pago", "Pedido", "Cliente", "Método", "Importe (BOB)", "Estado", "Fecha"],
+                  rows: () => exportPayments(true),
+                  allRows: () => exportPayments(false),
+                }}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Pago</TableHead>
@@ -822,6 +852,7 @@ export default function PagosPage() {
                             <PaymentActions
                               payment={payment}
                               isAdmin={isAdmin}
+                              canOperate={canOperate}
                               onShowQr={() => setQrPayment(payment)}
                               onConfirm={() => setConfirming(payment)}
                               onFail={() => markFailed(payment)}
@@ -885,17 +916,17 @@ export default function PagosPage() {
       </Card>
 
       <PaymentFormDialog
-        open={createOpen}
+        open={canOperate && createOpen}
         onOpenChange={setCreateOpen}
         onQrCreated={setQrPayment}
       />
       <ConfirmPaymentDialog
         key={confirming?.id ?? "sin-pago"}
-        payment={confirming}
+        payment={canOperate ? confirming : null}
         onClose={() => setConfirming(null)}
       />
       <ConfirmDialog
-        open={!!failingPayment}
+        open={canOperate && !!failingPayment}
         onOpenChange={(open) => {
           if (!open && !failPayment.isPending) setFailingPayment(null);
         }}
@@ -915,7 +946,7 @@ export default function PagosPage() {
         }}
       />
       <ConfirmDialog
-        open={!!deletingPayment}
+        open={canOperate && !!deletingPayment}
         onOpenChange={(open) => {
           if (!open && !deletePayment.isPending) setDeletingPayment(null);
         }}
@@ -944,7 +975,7 @@ export default function PagosPage() {
         onConfirm={setConfirming}
         onFail={markFailed}
       />
-      <QrCodeDialog payment={qrPayment} onClose={() => setQrPayment(null)} />
+      <QrCodeDialog payment={canOperate ? qrPayment : null} onClose={() => setQrPayment(null)} />
     </div>
   );
 }

@@ -20,6 +20,7 @@ interface TableCardProps {
   statuses: TableStatus[];
   viewOnly?: boolean;
   statusLocked?: boolean;
+  operationsLocked?: boolean;
 }
 
 export function TableCard({
@@ -27,6 +28,7 @@ export function TableCard({
   statuses,
   viewOnly,
   statusLocked,
+  operationsLocked,
 }: TableCardProps) {
   const statusColors = usePreferencesStore((s) => s.statusColors);
   const tableId = table.id ?? "";
@@ -115,7 +117,7 @@ export function TableCard({
                         occupied: !occupied,
                       })
                     }
-                    disabled={!seat.id || updateSeat.isPending}
+                    disabled={operationsLocked || !seat.id || updateSeat.isPending}
                     className={cn(
                       "flex size-7 items-center justify-center rounded-md border text-xs font-medium transition-colors",
                       occupied
@@ -138,7 +140,7 @@ export function TableCard({
 export function DraggableTableCard(props: TableCardProps) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: props.table.id ?? props.table.number?.toString() ?? "table",
-    disabled: props.statusLocked,
+    disabled: props.statusLocked || props.operationsLocked,
   });
 
   return (
@@ -147,12 +149,14 @@ export function DraggableTableCard(props: TableCardProps) {
       {...attributes}
       {...listeners}
       title={
-        props.statusLocked
-          ? "No se puede cambiar el estado mientras haya un pedido servido"
+        props.operationsLocked
+          ? "La caja está cerrada"
+          : props.statusLocked
+            ? "No se puede cambiar el estado mientras haya un pedido servido"
           : undefined
       }
       className={cn(
-        props.statusLocked
+        props.operationsLocked || props.statusLocked
           ? "cursor-not-allowed outline-none"
           : "cursor-grab outline-none active:cursor-grabbing",
         isDragging && "opacity-40"

@@ -28,6 +28,24 @@ export function useOrders(params: OrdersListParams) {
   });
 }
 
+export function useCarouselOrders() {
+  return useQuery({
+    queryKey: [...orderQueryKeys.lists, "carousel"],
+    queryFn: async ({ signal }) => {
+      const params = { size: 100, sort: ["dateTime,asc", "id,asc"] };
+      const first = await ordersApi.list(params, signal);
+      const orders = [...(first.content ?? [])];
+      for (let page = 1; page < (first.totalPages ?? 1); page++) {
+        const result = await ordersApi.list({ ...params, page }, signal);
+        orders.push(...(result.content ?? []));
+      }
+      return orders;
+    },
+    refetchInterval: 5000,
+    refetchIntervalInBackground: true,
+  });
+}
+
 export function useMyOrders(params: Omit<OrdersListParams, "tableId">) {
   return useQuery({
     queryKey: orderQueryKeys.my(params),
@@ -146,14 +164,14 @@ export function useDecreaseOrderDetailQuantity() {
   });
 }
 
-export function useUpdateOrderStatus() {
+export function useUpdateOrderStatus({ showSuccess = true } = {}) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, statusName }: { id: string; statusName: OrderStatusName }) =>
       ordersApi.updateStatus(id, statusName),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      toast.success("Estado del pedido actualizado");
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["orders"] });
+      if (showSuccess) toast.success("Estado del pedido actualizado");
     },
     onError: (error) => {
       toast.error(

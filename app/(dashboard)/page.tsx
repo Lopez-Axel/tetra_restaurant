@@ -7,10 +7,11 @@ import {
   Settings,
   ShoppingCart,
   UtensilsCrossed,
+  Wallet,
 } from "lucide-react";
 import robot from "@/public/robot.png";
 import { Mascot } from "@/components/brand/mascot";
-import { useAuthStore } from "@/lib/stores/auth";
+import { useAuthStore, type Role } from "@/lib/stores/auth";
 import {
   Card,
   CardDescription,
@@ -18,9 +19,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-type Role = "WAITER" | "CHEF" | "ADMIN";
-
 const ROLE_DESCRIPTIONS: Record<Role, string> = {
+  CLIENTE: "Menú, mesas y seguimiento de tus pedidos",
+  CAJA: "Mesas, pedidos, pagos y turnos de caja",
   WAITER: "Mesas, pedidos, pagos y menú",
   CHEF: "Tablero de cocina, platos e ingredientes",
   ADMIN: "Gestión completa del negocio",
@@ -74,7 +75,7 @@ export default function DashboardPage() {
                 </CardHeader>
               </Card>
             </Link>
-            {(role === "WAITER" || role === "ADMIN") && (
+            {(role === "CAJA" || role === "WAITER" || role === "ADMIN") && (
               <Link href="/pagos" className="group">
                 <Card className={CARD_CLASS}>
                   <CardHeader>
@@ -82,6 +83,19 @@ export default function DashboardPage() {
                     <CardTitle className={TITLE_CLASS}>Pagos</CardTitle>
                     <CardDescription className={DESCRIPTION_CLASS}>
                       Registrar y confirmar pagos
+                    </CardDescription>
+                  </CardHeader>
+                </Card>
+              </Link>
+            )}
+            {(role === "CAJA" || role === "ADMIN") && (
+              <Link href="/caja" className="group">
+                <Card className={CARD_CLASS}>
+                  <CardHeader>
+                    <Wallet className={ICON_CLASS} />
+                    <CardTitle className={TITLE_CLASS}>Caja</CardTitle>
+                    <CardDescription className={DESCRIPTION_CLASS}>
+                      Apertura, cierre y monto del turno
                     </CardDescription>
                   </CardHeader>
                 </Card>

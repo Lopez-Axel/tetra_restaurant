@@ -10,6 +10,7 @@ import {
   type TableFeatures,
 } from "@tanstack/react-table";
 import { cn } from "cn";
+import type { CsvExport } from "@/lib/utils/csv";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import {
   Select,
@@ -68,6 +69,7 @@ export interface DataTableProps<TData extends RowData> {
   sortable?: boolean;
   loading?: boolean;
   containerClassName?: string;
+  exportData?: CsvExport;
 }
 
 const PAGE_SIZE_OPTIONS = [5, 10, 20, 50];
@@ -88,6 +90,7 @@ export function DataTable<TData extends RowData>({
   sortable = true,
   loading = false,
   containerClassName,
+  exportData,
 }: DataTableProps<TData>) {
   const table = useAppTable<TData>({
     data,
@@ -112,7 +115,7 @@ export function DataTable<TData extends RowData>({
   return (
     <div className="space-y-3">
       <div className="rounded-lg border">
-        <Table containerClassName={containerClassName}>
+        <Table containerClassName={containerClassName} exportData={loading ? undefined : exportData}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

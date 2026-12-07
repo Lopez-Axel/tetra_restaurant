@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Pencil, PlusCircle, Trash2, UserPlus } from "lucide-react";
+import { useCajaOperational } from "@/lib/hooks/useCaja";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -28,6 +29,7 @@ import {
 } from "@/lib/hooks/useTables";
 import { useTableStatusStream } from "@/lib/hooks/useTableStatusStream";
 import { useAuthStore } from "@/lib/stores/auth";
+import { statusLabel } from "@/lib/utils/table-status";
 import { formatDateTime } from "@/lib/utils/dates";
 import { cn } from "cn";
 
@@ -38,6 +40,8 @@ export default function MesaDetallePage() {
 
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === "ADMIN";
+  const caja = useCajaOperational();
+  const canOperate = caja.data === true && !caja.isError;
 
   const tableQuery = useRestaurantTable(id);
   const statusesQuery = useTableStatuses();
@@ -94,7 +98,7 @@ export default function MesaDetallePage() {
             <PlusCircle />
             Crear pedido
           </Button>
-          <Button size="sm" onClick={() => setStatusOpen(true)} disabled={!table}>
+          <Button size="sm" onClick={() => setStatusOpen(true)} disabled={!canOperate || !table}>
             <UserPlus />
             Cambiar estado
           </Button>
@@ -104,6 +108,7 @@ export default function MesaDetallePage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setEditOpen(true)}
+                disabled={!canOperate}
               >
                 <Pencil />
                 Editar
@@ -112,6 +117,7 @@ export default function MesaDetallePage() {
                 variant="destructive"
                 size="sm"
                 onClick={() => setDeleteOpen(true)}
+                disabled={!canOperate}
               >
                 <Trash2 />
                 Eliminar
@@ -150,7 +156,7 @@ export default function MesaDetallePage() {
                       onClick={() =>
                         updateSeat.mutate({ seatId: seat.id ?? "", occupied: !occupied })
                       }
-                      disabled={!seat.id || updateSeat.isPending}
+                      disabled={!canOperate || !seat.id || updateSeat.isPending}
                       title={occupied ? "Ocupada — tocar para liberar" : "Libre — tocar para ocupar"}
                       className={cn(
                         "inline-flex size-10 items-center justify-center rounded-lg border text-sm font-medium transition-colors",
@@ -182,7 +188,13 @@ export default function MesaDetallePage() {
                 Sin cambios de estado registrados.
               </p>
             ) : (
-              <Table>
+              <Table exportData={{
+                filename: `historial-mesa-${table?.number ?? id}`,
+                headers: ["Estado", "Fecha", "Usuario"],
+                rows: history.map((entry) => [
+                  statusLabel(entry.statusName), formatDateTime(entry.changedAt), entry.changedByEmail,
+                ]),
+              }}>
                 <TableHeader>
                   <TableRow>
                     <TableHead>Estado</TableHead>
@@ -216,21 +228,21 @@ export default function MesaDetallePage() {
 
       {table && (
         <TableFormDialog
-          open={editOpen}
+          open={canOperate && editOpen}
           onOpenChange={setEditOpen}
           table={table}
         />
       )}
 
       <ChangeTableStatusDialog
-        open={statusOpen}
+        open={canOperate && statusOpen}
         onOpenChange={setStatusOpen}
         tableId={id}
         currentStatus={table?.status}
       />
 
       <ConfirmDialog
-        open={deleteOpen}
+        open={canOperate && deleteOpen}
         onOpenChange={setDeleteOpen}
         title="Eliminar mesa"
         description="Esta acción eliminará la mesa. No se puede deshacer."

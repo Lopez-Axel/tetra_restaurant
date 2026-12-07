@@ -56,16 +56,21 @@ function PedidosView() {
           </div>
         </div>
 
-        <Button
-          size="lg"
-          render={<Link href="/pedidos/nuevo" />}
-          nativeButton={false}
-          data-icon="inline-start"
-          className="w-full sm:w-auto"
-        >
-          <Plus />
-          Nuevo pedido
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="lg" variant="outline" nativeButton={false} render={<Link href="/pedidos/carrusel" />}>
+            Ver carrusel
+          </Button>
+          <Button
+            size="lg"
+            render={<Link href="/pedidos/nuevo" />}
+            nativeButton={false}
+            data-icon="inline-start"
+            className="w-full sm:w-auto"
+          >
+            <Plus />
+            Nuevo pedido
+          </Button>
+        </div>
       </header>
 
       <div className="@container min-w-0 space-y-4">
