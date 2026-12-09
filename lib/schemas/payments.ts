@@ -61,3 +61,19 @@ export const paymentStatusSchema = z.object({
 export type PaymentCreateValues = z.infer<typeof paymentCreateSchema>;
 export type PaymentConfirmValues = z.infer<typeof paymentConfirmSchema>;
 export type SplitPaymentValues = z.infer<typeof splitPaymentSchema>;
+
+export const directPaymentSchema = paymentConfirmSchema.extend({
+  paymentMethod: paymentCreateSchema.shape.paymentMethod,
+  payeeName: z.string().trim().min(1, "Escribe el nombre para el cobro").max(100, "El nombre no puede superar 100 caracteres"),
+  bank: z.string(),
+  otherBank: z.string().trim().max(100, "El nombre de la entidad no puede superar 100 caracteres"),
+}).superRefine(({ paymentMethod, bank, otherBank }, context) => {
+  if (paymentMethod !== "QR") return;
+  if (!bank) {
+    context.addIssue({ code: "custom", path: ["bank"], message: "Selecciona un banco" });
+  } else if (bank === "Otro" && !otherBank) {
+    context.addIssue({ code: "custom", path: ["otherBank"], message: "Escribe el nombre de la entidad" });
+  }
+});
+
+export type DirectPaymentValues = z.infer<typeof directPaymentSchema>;

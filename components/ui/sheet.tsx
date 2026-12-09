@@ -5,6 +5,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "cn"
 import { XIcon } from "lucide-react"
 
+import { useHorizontalSwipe } from "@/lib/hooks/useHorizontalSwipe"
 import { Button } from "@/components/ui/button"
 
 function Sheet({ ...props }: DialogPrimitive.Root.Props) {
@@ -43,19 +44,34 @@ function SheetContent({
   className,
   children,
   showCloseButton = true,
+  keepMounted,
+  onSwipeClose,
+  side = "left",
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  keepMounted?: boolean
+  onSwipeClose?: () => void
+  side?: "left" | "right"
 }) {
+  const swipe = useHorizontalSwipe(onSwipeClose && ((direction) => {
+    if (direction === side) onSwipeClose()
+  }))
+
   return (
-    <SheetPortal>
+    <SheetPortal keepMounted={keepMounted}>
       <SheetOverlay />
       <DialogPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col bg-background text-foreground shadow-xl outline-none duration-200 data-open:animate-in data-open:slide-in-from-left data-closed:animate-out data-closed:slide-out-to-left",
+          "fixed inset-y-0 z-50 flex w-72 max-w-[85vw] flex-col bg-background text-foreground shadow-xl outline-none duration-200 data-open:animate-in data-closed:animate-out",
+          side === "right"
+            ? "right-0 data-open:slide-in-from-right data-closed:slide-out-to-right"
+            : "left-0 data-open:slide-in-from-left data-closed:slide-out-to-left",
+          onSwipeClose && "touch-pan-y",
           className
         )}
+        {...(onSwipeClose && swipe)}
         {...props}
       >
         {children}
@@ -65,7 +81,7 @@ function SheetContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
+                className="absolute top-2 right-2 size-9 sm:size-7"
                 size="icon-sm"
               />
             }

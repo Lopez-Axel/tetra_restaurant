@@ -121,7 +121,7 @@ export function DishImagePicker({
             <span className="text-sm font-medium text-foreground">
               Toca para elegir una imagen
             </span>
-            <span className="text-xs">JPG, PNG o WEBP · máximo 5MB</span>
+            <span className="text-xs">JPG, PNG o WEBP · máximo 15 MB</span>
           </span>
         )}
       </button>

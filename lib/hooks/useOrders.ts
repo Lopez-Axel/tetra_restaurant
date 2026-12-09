@@ -2,10 +2,9 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ordersApi, type OrdersListParams } from "@/lib/api/orders";
+import { ordersApi, type OrderCreateBody, type OrdersListParams } from "@/lib/api/orders";
 import type { components } from "@/types/api";
 
-type OrderCreateRequest = components["schemas"]["OrderCreateRequest"];
 type OrderDetailCreateRequest = components["schemas"]["OrderDetailCreateRequest"];
 type OrderDetailUpdateRequest = components["schemas"]["OrderDetailUpdateRequest"];
 type OrderStatusName = NonNullable<
@@ -20,15 +19,16 @@ export const orderQueryKeys = {
   details: (id: string) => ["orders", "detail", id, "lines"] as const,
 };
 
-export function useOrders(params: OrdersListParams) {
+export function useOrders(params: OrdersListParams, enabled = true) {
   return useQuery({
     queryKey: orderQueryKeys.list(params),
     queryFn: () => ordersApi.list(params),
+    enabled,
     placeholderData: (previous) => previous,
   });
 }
 
-export function useCarouselOrders() {
+export function useCarouselOrders(enabled = true) {
   return useQuery({
     queryKey: [...orderQueryKeys.lists, "carousel"],
     queryFn: async ({ signal }) => {
@@ -41,6 +41,7 @@ export function useCarouselOrders() {
       }
       return orders;
     },
+    enabled,
     refetchInterval: 5000,
     refetchIntervalInBackground: true,
   });
@@ -54,10 +55,11 @@ export function useMyOrders(params: Omit<OrdersListParams, "tableId">) {
   });
 }
 
-export function useOrder(id: string) {
+export function useOrder(id: string, refetchInterval?: number) {
   return useQuery({
     queryKey: orderQueryKeys.detail(id),
     queryFn: () => ordersApi.get(id),
+    refetchInterval,
     enabled: !!id,
   });
 }
@@ -73,7 +75,7 @@ export function useOrderDetails(orderId: string) {
 export function useCreateOrder() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: OrderCreateRequest) => ordersApi.create(body),
+    mutationFn: (body: OrderCreateBody) => ordersApi.create(body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       toast.success("Pedido creado");

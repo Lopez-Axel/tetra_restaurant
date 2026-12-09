@@ -20,11 +20,11 @@ function Table({
       )}
       <div
         data-slot="table-container"
-        className={cn("relative w-full overflow-x-auto", containerClassName)}
+        className={cn("relative w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain", containerClassName)}
       >
         <table
           data-slot="table"
-          className={cn("w-full caption-bottom text-sm", className)}
+          className={cn("w-full caption-bottom text-xs leading-snug sm:text-sm", className)}
           {...props}
         />
       </div>
@@ -83,7 +83,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-8 px-1.5 py-1 text-left align-middle font-medium sm:h-10 sm:px-2 sm:whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -96,7 +96,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-1.5 py-2 align-middle sm:p-2 sm:whitespace-nowrap [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

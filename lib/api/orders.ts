@@ -2,6 +2,11 @@ import { apiFetch } from "@/lib/api/http";
 import type { components } from "@/types/api";
 
 type OrderCreateRequest = components["schemas"]["OrderCreateRequest"];
+// El backend admite pedidos sin mesa aunque el OpenAPI generado exija un UUID.
+export type OrderCreateBody = Omit<OrderCreateRequest, "tableId"> & {
+  tableId: OrderCreateRequest["tableId"] | null;
+};
+
 type OrderDetailCreateRequest = components["schemas"]["OrderDetailCreateRequest"];
 type OrderDetailUpdateRequest = components["schemas"]["OrderDetailUpdateRequest"];
 type OrderDetailResponse = components["schemas"]["OrderDetailResponse"];
@@ -41,7 +46,7 @@ export const ordersApi = {
   details(orderId: string) {
     return apiFetch<OrderDetailResponse[]>(`/orders/${orderId}/details`);
   },
-  create(body: OrderCreateRequest) {
+  create(body: OrderCreateBody) {
     return apiFetch<OrderResponse>("/orders", {
       method: "POST",
       body: JSON.stringify(body),

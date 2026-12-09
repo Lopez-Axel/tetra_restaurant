@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createPortal } from "react-dom";
 import {
   Banknote,
@@ -474,7 +475,7 @@ function QrCodeDialog({
   onClose: () => void;
 }) {
   const qrCodeSrc =
-    payment?.paymentMethod === "QR" ? "/chant-qr.png" : undefined;
+    payment?.paymentMethod === "QR" ? "/chant-qr.jpeg" : undefined;
 
   return (
     <Dialog open={!!payment} onOpenChange={(open) => !open && onClose()}>
@@ -539,75 +540,75 @@ function PaymentActions({
     (payment.paymentMethod === "CASH" || payment.paymentMethod === "QR");
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col items-end gap-1 sm:gap-2">
       {/* Acciones principales */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
         {payment.paymentMethod === "QR" && isPending && (
           <Button
             variant="outline"
-            className="h-9 gap-2 px-3 text-sm"
+            className="h-8 w-8 gap-1 px-0 sm:h-9 sm:w-auto sm:gap-2 sm:px-3 sm:text-sm"
             onClick={onShowQr}
             disabled={!canOperate}
           >
             <QrCode className="size-4" />
-            Ver QR
+            <span className="sr-only sm:not-sr-only">Ver QR</span>
           </Button>
         )}
 
         {canConfirm && (
           <Button
-            className="h-9 gap-2 bg-emerald-600 px-3 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="h-8 w-8 gap-1 px-0 sm:h-9 sm:w-auto sm:gap-2 bg-emerald-600 sm:px-3 sm:text-sm font-semibold text-white hover:bg-emerald-700"
             onClick={onConfirm}
             disabled={!canOperate}
           >
             <Check className="size-4" />
-            Aceptar
+            <span className="sr-only sm:not-sr-only">Aceptar</span>
           </Button>
         )}
 
         {isPending && (
           <Button
             variant="outline"
-            className="h-9 gap-2 border-destructive/50 px-3 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="h-8 w-8 gap-1 px-0 sm:h-9 sm:w-auto sm:gap-2 border-destructive/50 sm:px-3 sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={onFail}
             disabled={!canOperate}
           >
             <X className="size-4" />
-            Fallido
+            <span className="sr-only sm:not-sr-only">Fallido</span>
           </Button>
         )}
 
         {isConfirmed && (
           <Button
-            className="h-9 gap-2 px-3 text-sm font-semibold"
+            className="h-8 w-8 gap-1 px-0 sm:h-9 sm:w-auto sm:gap-2 sm:px-3 sm:text-sm font-semibold"
             onClick={onViewReceipt}
           >
             <FileText className="size-4" />
-            Recibo
+            <span className="sr-only sm:not-sr-only">Recibo</span>
           </Button>
         )}
       </div>
 
       {/* Acciones secundarias */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-2">
         <Button
           variant="secondary"
-          className="h-9 gap-2 px-3 text-sm"
+          className="h-8 w-8 gap-1 px-0 sm:h-9 sm:w-auto sm:gap-2 sm:px-3 sm:text-sm"
           onClick={onViewDetails}
         >
           <Eye className="size-4" />
-          Detalle
+          <span className="sr-only sm:not-sr-only">Detalle</span>
         </Button>
 
         {isAdmin && (
           <Button
             variant="outline"
-            className="h-9 gap-2 border-destructive/40 px-3 text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="h-8 w-8 gap-1 px-0 sm:h-9 sm:w-auto sm:gap-2 border-destructive/40 sm:px-3 sm:text-sm text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={onDelete}
             disabled={!canOperate}
           >
             <Trash2 className="size-4" />
-            Eliminar
+            <span className="sr-only sm:not-sr-only">Eliminar</span>
           </Button>
         )}
       </div>
@@ -616,6 +617,16 @@ function PaymentActions({
 }
 
 export default function PagosPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">Cargando pagos…</p>}>
+      <PaymentsScreen />
+    </Suspense>
+  );
+}
+
+function PaymentsScreen() {
+  const router = useRouter();
+  const directOrderId = useSearchParams().get("pedido") || undefined;
   const user = useAuthStore((state) => state.user);
   const isAdmin = user?.role === "ADMIN";
   const status = usePaymentsUiStore((state) => state.status);
@@ -797,11 +808,11 @@ export default function PagosPage() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Pago</TableHead>
-                      <TableHead>Orden</TableHead>
-                      <TableHead>Método</TableHead>
+                      <TableHead className="hidden sm:table-cell">Orden</TableHead>
+                      <TableHead className="hidden sm:table-cell">Método</TableHead>
                       <TableHead>Importe</TableHead>
-                      <TableHead>Estado</TableHead>
-                      <TableHead>Fecha</TableHead>
+                      <TableHead className="hidden sm:table-cell">Estado</TableHead>
+                      <TableHead className="hidden sm:table-cell">Fecha</TableHead>
                       <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -823,7 +834,7 @@ export default function PagosPage() {
                     ) : (
                       payments.map((payment) => (
                         <TableRow key={payment.id} className="align-middle">
-                          <TableCell className="min-w-36">
+                          <TableCell className="sm:min-w-36">
                             <span className="font-medium">
                               {payment.receiptNumber ?? `#${payment.id?.slice(0, 8) ?? "—"}`}
                             </span>
@@ -832,23 +843,33 @@ export default function PagosPage() {
                                 {payment.payeeName}
                               </span>
                             )}
+                            <span className="mt-1 block text-muted-foreground sm:hidden">
+                              Pedido #{payment.orderId?.slice(0, 8) ?? "—"}
+                            </span>
+                            <span className="block text-muted-foreground sm:hidden">
+                              {formatDateTime(payment.paymentDate ?? payment.expiresAt)}
+                            </span>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="hidden sm:table-cell">
                             <span className="text-xs text-muted-foreground">
                               #{payment.orderId?.slice(0, 8) ?? "—"}
                             </span>
                           </TableCell>
-                          <TableCell>{paymentMethodLabel(payment.paymentMethod)}</TableCell>
+                          <TableCell className="hidden sm:table-cell">{paymentMethodLabel(payment.paymentMethod)}</TableCell>
                           <TableCell className="font-medium tabular-nums">
                             {formatAmount(payment.amount)}
+                            <div className="mt-1 space-y-1 font-normal sm:hidden">
+                              <p className="text-muted-foreground">{paymentMethodLabel(payment.paymentMethod)}</p>
+                              <PaymentStatusBadge status={payment.status} />
+                            </div>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="hidden sm:table-cell">
                             <PaymentStatusBadge status={payment.status} />
                           </TableCell>
-                          <TableCell className="whitespace-nowrap">
+                          <TableCell className="hidden whitespace-nowrap sm:table-cell">
                             {formatDateTime(payment.paymentDate ?? payment.expiresAt)}
                           </TableCell>
-                          <TableCell className="min-w-[300px] py-3">
+                          <TableCell className="py-2 sm:min-w-[300px] sm:py-3">
                             <PaymentActions
                               payment={payment}
                               isAdmin={isAdmin}
@@ -916,8 +937,13 @@ export default function PagosPage() {
       </Card>
 
       <PaymentFormDialog
-        open={canOperate && createOpen}
-        onOpenChange={setCreateOpen}
+        key={directOrderId ?? "cobro"}
+        directOrderId={directOrderId}
+        open={canOperate && (createOpen || !!directOrderId)}
+        onOpenChange={(open) => {
+          setCreateOpen(open);
+          if (!open && directOrderId) router.replace("/pagos");
+        }}
         onQrCreated={setQrPayment}
       />
       <ConfirmPaymentDialog

@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { useOrderDetails, useOrders } from "@/lib/hooks/useOrders";
+import { useOrder, useOrderDetails, useOrders } from "@/lib/hooks/useOrders";
 import { useCreatePayment, useSplitPayment } from "@/lib/hooks/usePayments";
 import {
   groupOrderDetailsByAccount,
@@ -40,6 +40,7 @@ import type { components } from "@/types/api";
 
 interface PaymentFormDialogProps {
   open: boolean;
+  directOrderId?: string;
   onOpenChange: (open: boolean) => void;
   onQrCreated: (payment: components["schemas"]["PaymentResponse"]) => void;
 }
@@ -55,6 +56,7 @@ const EMPTY_PART = (): PaymentPart => ({
 
 export function PaymentFormDialog({
   open,
+  directOrderId,
   onOpenChange,
   onQrCreated,
 }: PaymentFormDialogProps) {
@@ -62,13 +64,15 @@ export function PaymentFormDialog({
   const [partsByOrderId, setPartsByOrderId] = useState<
     Record<string, PaymentPart[]>
   >({});
-  const { data: ordersPage, isLoading: ordersLoading, isError: ordersError } =
-    useOrders({ page: 0, size: 100, sort: ["dateTime,desc"] });
+  const ordersQuery = useOrders({ page: 0, size: 100, sort: ["dateTime,desc"] }, !directOrderId);
+  const directOrder = useOrder(open ? directOrderId ?? "" : "");
+  const ordersLoading = directOrderId ? directOrder.isLoading : ordersQuery.isLoading;
+  const ordersError = directOrderId ? directOrder.isError : ordersQuery.isError;
   const createPayment = useCreatePayment();
   const splitPayment = useSplitPayment();
   const form = useForm<PaymentCreateValues>({
     resolver: zodResolver(paymentCreateSchema),
-    defaultValues: { orderId: "", paymentMethod: "CASH" },
+    defaultValues: { orderId: directOrderId ?? "", paymentMethod: "CASH" },
   });
   const orderId = form.watch("orderId");
   const {
@@ -99,7 +103,10 @@ export function PaymentFormDialog({
         })
       : [EMPTY_PART(), EMPTY_PART()];
   const parts = partsByOrderId[orderId] ?? defaultParts;
-  const orders = (ordersPage?.content ?? []).filter(
+  const orders = (directOrderId
+    ? directOrder.data ? [directOrder.data] : []
+    : ordersQuery.data?.content ?? []
+  ).filter(
     (order) => order.orderStatusName === "SERVED" && order.id
   );
   const isPending = createPayment.isPending || splitPayment.isPending;
@@ -115,17 +122,18 @@ export function PaymentFormDialog({
 
   function closeDialog(nextOpen: boolean) {
     if (!nextOpen && !isPending) {
-      form.reset({ orderId: "", paymentMethod: "CASH" });
+      form.reset({ orderId: directOrderId ?? "", paymentMethod: "CASH" });
       setMode("single");
       setPartsByOrderId({});
     }
-    onOpenChange(nextOpen);
+    if (nextOpen || !isPending) onOpenChange(nextOpen);
   }
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode === "single") {
       void form.handleSubmit((values) => {
+        if (isPending || !orders.some((order) => order.id === values.orderId)) return;
         createPayment.mutate(values, {
           onSuccess: (payment) => {
             onOpenChange(false);
@@ -168,14 +176,15 @@ export function PaymentFormDialog({
     <Dialog open={open} onOpenChange={closeDialog}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>Registrar cobro</DialogTitle>
+          <DialogTitle>{directOrderId ? "Cobrar en una sola cuenta" : "Registrar cobro"}</DialogTitle>
           <DialogDescription>
-            Registra el saldo pendiente de una orden servida o divide sus líneas
-            entre varias personas.
+            {directOrderId
+              ? "Registra el saldo pendiente del pedido directo."
+              : "Registra el saldo pendiente de una orden servida o divide sus líneas entre varias personas."}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex gap-2">
+        {!directOrderId && <div className="flex gap-2">
           <Button
             type="button"
             variant={mode === "single" ? "default" : "outline"}
@@ -190,14 +199,19 @@ export function PaymentFormDialog({
           >
             Dividir cuenta
           </Button>
-        </div>
+        </div>}
 
         <form className="space-y-4" onSubmit={submit}>
           <div className="space-y-2">
             <label htmlFor="payment-order" className="text-sm font-medium">
               Orden servida
             </label>
-            <Select
+            {directOrderId ? (
+              <p id="payment-order" className="text-sm">
+                Pedido #{directOrderId.slice(0, 8)}
+                {directOrder.data && ` · ${formatAmount(directOrder.data.total)}`}
+              </p>
+            ) : <Select
               value={orderId}
               onValueChange={(value) => {
                 form.setValue("orderId", value ?? "", {
@@ -227,7 +241,7 @@ export function PaymentFormDialog({
                   </SelectItem>
                 ))}
               </SelectContent>
-            </Select>
+            </Select>}
             {ordersLoading && (
               <p className="text-xs text-muted-foreground">Cargando órdenes...</p>
             )}
@@ -238,7 +252,9 @@ export function PaymentFormDialog({
             )}
             {!ordersLoading && !ordersError && orders.length === 0 && (
               <p className="text-xs text-muted-foreground">
-                No hay órdenes servidas disponibles para cobrar.
+                {directOrderId
+                  ? "El pedido debe estar servido para registrar el cobro."
+                  : "No hay órdenes servidas disponibles para cobrar."}
               </p>
             )}
             {form.formState.errors.orderId && (

@@ -113,7 +113,7 @@ export function DataTable<TData extends RowData>({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="rounded-lg border">
         <Table containerClassName={containerClassName} exportData={loading ? undefined : exportData}>
           <TableHeader>
@@ -133,17 +133,17 @@ export function DataTable<TData extends RowData>({
                         <button
                           type="button"
                           onClick={() => toggleSort(header.id)}
-                          className="inline-flex items-center gap-1.5 text-left font-medium uppercase tracking-wide hover:text-foreground"
+                          className="inline-flex items-center gap-1 text-left font-medium sm:gap-1.5 sm:uppercase sm:tracking-wide hover:text-foreground"
                         >
                           <table.FlexRender header={header} />
                           {isActiveSort ? (
                             sort.desc ? (
-                              <ArrowDown className="size-3.5" />
+                              <ArrowDown className="size-3 shrink-0 sm:size-3.5" />
                             ) : (
-                              <ArrowUp className="size-3.5" />
+                              <ArrowUp className="size-3 shrink-0 sm:size-3.5" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3.5 opacity-40" />
+                            <ArrowUpDown className="size-3 shrink-0 sm:size-3.5 opacity-40" />
                           )}
                         </button>
                       ) : (
@@ -196,15 +196,15 @@ export function DataTable<TData extends RowData>({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-xs text-muted-foreground sm:text-sm">
           {typeof totalElements === "number"
             ? `${totalElements} ${totalElements === 1 ? "registro" : "registros"}`
             : ""}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {onPageSizeChange && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Filas</span>
+              <span className="text-xs text-muted-foreground sm:text-sm">Filas</span>
               <Select
                 value={String(pageSize)}
                 onValueChange={(value) => onPageSizeChange(Number(value))}
@@ -228,7 +228,7 @@ export function DataTable<TData extends RowData>({
                 type="button"
                 disabled={pageIndex <= firstPage}
                 onClick={() => onPageChange(pageIndex - 1)}
-                className="inline-flex h-8 items-center rounded-md border px-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 items-center rounded-md border px-2 text-xs sm:px-2.5 sm:text-sm disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Anterior
               </button>
@@ -239,7 +239,7 @@ export function DataTable<TData extends RowData>({
                 type="button"
                 disabled={pageIndex >= lastPage}
                 onClick={() => onPageChange(pageIndex + 1)}
-                className="inline-flex h-8 items-center rounded-md border px-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex h-8 items-center rounded-md border px-2 text-xs sm:px-2.5 sm:text-sm disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Siguiente
               </button>

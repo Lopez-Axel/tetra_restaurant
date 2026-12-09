@@ -47,7 +47,8 @@ export default function LoginPage() {
       }
       setSession(data);
       toast.success(`Bienvenido${data.user?.firstName ? `, ${data.user.firstName}` : ""}`);
-      router.replace("/");
+      const destination = new URLSearchParams(window.location.search).get("destino");
+      router.replace(destination === "menu" || data.user?.role === "CLIENTE" ? "/menu" : "/");
     },
     onError: (error) => {
       if (error instanceof ApiError && error.fieldErrors) {

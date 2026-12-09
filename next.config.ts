@@ -6,6 +6,7 @@ const backend = new URL(BACKEND_URL);
 const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: "security",
+    proxyClientMaxBodySize: "16mb",
   },
 
   allowedDevOrigins: ["192.168.1.142"],

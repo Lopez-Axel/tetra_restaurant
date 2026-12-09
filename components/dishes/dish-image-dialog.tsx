@@ -96,8 +96,8 @@ function DishImageDialogBody({
         </DialogTitle>
         <DialogDescription>
           {dishName
-            ? `Reemplaza la imagen de "${dishName}". JPG, PNG o WEBP, hasta 5MB.`
-            : "JPG, PNG o WEBP, hasta 5MB."}
+            ? `Reemplaza la imagen de "${dishName}". JPG, PNG o WEBP, hasta 15 MB.`
+            : "JPG, PNG o WEBP, hasta 15 MB."}
         </DialogDescription>
       </DialogHeader>
 

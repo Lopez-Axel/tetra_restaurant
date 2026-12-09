@@ -85,6 +85,7 @@ const NAV_SECTIONS: NavSection[] = [
   {
     label: "Menú",
     items: [
+      { href: "/menu", label: "Carta", icon: UtensilsCrossed, roles: ALL_ROLES },
       { href: "/platos", label: "Platos", icon: ChefHat, roles: ALL_ROLES },
       { href: "/menus", label: "Menús", icon: FolderTree, roles: ["CAJA", "WAITER", "ADMIN"] },
       { href: "/categorias", label: "Categorías", icon: FolderTree, roles: ["ADMIN"] },
@@ -248,7 +249,7 @@ export default function DashboardLayout({
 
   if (!hasHydrated) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-dvh items-center justify-center">
         <p className="text-sm text-muted-foreground">Cargando...</p>
       </div>
     );
@@ -264,7 +265,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-dvh overflow-hidden">
       <aside className="hidden w-64 shrink-0 flex-col border-r border-border bg-sidebar text-sidebar-foreground lg:flex">
         <SidebarContent
           user={user}
@@ -322,7 +323,7 @@ export default function DashboardLayout({
           </Link>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-y-auto bg-background p-6">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-background px-3 pt-4 pb-[calc(7rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 sm:pb-24">
           {(caja.data === false || caja.isError) && (
             <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted px-4 py-3 text-sm">
               <p>

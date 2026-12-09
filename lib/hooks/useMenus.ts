@@ -159,45 +159,69 @@ export function useRemoveMenuDish() {
   });
 }
 
+function registrationDate(date?: string) {
+  const timestamp = date ? Date.parse(date) : NaN;
+  return Number.isFinite(timestamp) ? timestamp : Number.MAX_SAFE_INTEGER;
+}
+
 // Platos que pueden ordenarse: los que pertenecen a algún menú activo.
-export function useOrderCatalog() {
+export function useOrderCatalog(enabled = true) {
   const menusQuery = useQuery({
     queryKey: orderCatalogQueryKeys.menus,
     queryFn: () => menusApi.list(),
+    enabled,
   });
   const dishesQuery = useQuery({
     queryKey: orderCatalogQueryKeys.dishes,
     queryFn: () => dishesApi.list(false),
+    enabled,
   });
-  const menuIds = (menusQuery.data ?? [])
-    .filter((menu) => menu.active !== false)
-    .map((menu: MenuResponse) => menu.id)
-    .filter((id): id is string => !!id);
-
+  const activeMenus = (menusQuery.data ?? []).flatMap((menu: MenuResponse) =>
+    menu.active === true && menu.id ? [{ ...menu, id: menu.id }] : []
+  );
+  const menuIds = activeMenus.map((menu) => menu.id);
   const menuDishesQueries = useQuery({
-    queryKey: orderCatalogQueryKeys.catalog,
-    queryFn: async () => {
-      const activeMenus = (menusQuery.data ?? []).filter(
-        (menu) => menu.active !== false
-      );
-      const perMenu = await Promise.all(
-        activeMenus.map(async (menu) => ({
-          menuId: menu.id,
-          dishes: menu.id ? await menusApi.dishes(menu.id) : [],
-        }))
-      );
-      return perMenu;
-    },
-    enabled: menusQuery.isSuccess,
+    queryKey: [...orderCatalogQueryKeys.catalog, [...menuIds].sort()],
+    queryFn: () => Promise.all(
+      menuIds.map(async (menuId) => ({ menuId, dishes: await menusApi.dishes(menuId) }))
+    ),
+    enabled: enabled && menuIds.length > 0,
   });
+
+  const dishesById = new Map(dishesQuery.data?.map((dish) => [dish.id, dish]));
+  const dishesByMenu = new Map(menuDishesQueries.data?.map(({ menuId, dishes }) => [menuId, dishes]));
+  const registrations = activeMenus.flatMap((menu) =>
+    (dishesByMenu.get(menu.id) ?? []).map((entry) => ({ menu, entry }))
+  ).sort((a, b) =>
+    registrationDate(a.entry.addedAt ?? a.entry.createdAt) - registrationDate(b.entry.addedAt ?? b.entry.createdAt) ||
+    registrationDate(a.menu.createdAt) - registrationDate(b.menu.createdAt) ||
+    a.menu.id.localeCompare(b.menu.id)
+  );
+
+  const firstMenuByDish = new Map<string, string>();
+  for (const { menu, entry } of registrations) {
+    if (entry.dishId && !firstMenuByDish.has(entry.dishId)) {
+      firstMenuByDish.set(entry.dishId, menu.id);
+    }
+  }
+
+  const menuSections = activeMenus.map((menu) => ({
+    ...menu,
+    dishes: Array.from(new Set((dishesByMenu.get(menu.id) ?? []).map((entry) => entry.dishId)))
+      .flatMap((id) => {
+        const dish = id ? dishesById.get(id) : undefined;
+        return id && dish && firstMenuByDish.get(id) === menu.id ? [{ ...dish, id }] : [];
+      }),
+  }));
 
   const catalog: OrderCatalogDish[] = [];
   const seen = new Set<string>();
   for (const group of menuDishesQueries.data ?? []) {
+    if (!group.menuId || !menuIds.includes(group.menuId)) continue;
     for (const entry of group.dishes) {
       if (!entry.dishId || seen.has(entry.dishId)) continue;
       seen.add(entry.dishId);
-      const dish = (dishesQuery.data ?? []).find((d) => d.id === entry.dishId);
+      const dish = dishesById.get(entry.dishId);
       catalog.push({
         id: entry.dishId,
         name: entry.dishName ?? dish?.name ?? "Plato",
@@ -211,6 +235,14 @@ export function useOrderCatalog() {
   return {
     menus: menusQuery.data ?? [],
     catalog,
+    menuSections,
+    async retry() {
+      await Promise.all([
+        menusQuery.refetch(),
+        dishesQuery.refetch(),
+        ...(menuIds.length > 0 ? [menuDishesQueries.refetch()] : []),
+      ]);
+    },
     isLoading:
       menusQuery.isLoading || dishesQuery.isLoading || menuDishesQueries.isLoading,
     isError: menusQuery.isError || dishesQuery.isError || menuDishesQueries.isError,

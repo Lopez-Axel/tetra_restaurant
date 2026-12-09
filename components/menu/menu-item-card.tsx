@@ -1,85 +1,38 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { DishImage } from "@/components/dishes/dish-image";
 import { MenuBadge } from "@/components/menu/menu-badge";
-import { formatMoney } from "@/lib/utils/money";
-import { cn } from "cn";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatAmount } from "@/lib/utils/money";
+import type { Dish } from "@/lib/utils/dishes";
 
-export interface MenuItem {
-  id: string;
-  name: string;
-  description?: string;
-  priceCents: number;
-  tags?: string[];
-  featured?: boolean;
-}
-
-interface MenuItemCardProps {
-  item: MenuItem;
-  onSelect?: (item: MenuItem) => void;
-  className?: string;
-}
-
-export function MenuItemCard({ item, onSelect, className }: MenuItemCardProps) {
-  const { name, description, priceCents, tags, featured } = item;
+export function MenuItemCard({ dish }: { dish: Dish }) {
+  const name = dish.name?.trim() || "Plato";
 
   return (
-    <Card
-      data-featured={featured ?? undefined}
-      className={cn(
-        "gap-3 transition-colors group-hover:bg-muted/40",
-        featured &&
-          "shadow-[inset_0_2px_0_0_var(--color-hub-neon-green)]",
-        className
-      )}
-    >
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 space-y-2">
-            {featured && (
-              <MenuBadge variant="accent">Destacado</MenuBadge>
-            )}
-            <h3
-              className={cn(
-                "font-title text-lg leading-snug",
-                featured ? "text-hub-neon-green" : "text-foreground"
-              )}
-            >
-              {name}
-            </h3>
-          </div>
-          <p
-            className={cn(
-              "font-title text-lg tabular-nums",
-              featured ? "text-hub-neon-green" : "text-foreground"
-            )}
-          >
-            {formatMoney(priceCents)}
+    <Card className="group h-full gap-0 overflow-hidden border-border/70 py-0 transition-colors hover:border-primary/40">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+        <DishImage
+          src={dish.imageUrl}
+          alt={name}
+          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+          imageClassName="motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105"
+        />
+        {dish.available === false && (
+          <MenuBadge className="absolute top-3 right-3 bg-background text-foreground">No disponible</MenuBadge>
+        )}
+      </div>
+      <CardContent className="flex flex-1 flex-col gap-3 p-5">
+        {dish.categoryName && (
+          <p className="font-subtitle text-xs font-medium uppercase tracking-wider text-muted-foreground">{dish.categoryName}</p>
+        )}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h3 className="font-title text-xl leading-snug">{name}</h3>
+          <p className="font-semibold whitespace-nowrap text-primary tabular-nums">
+            {dish.sellingPrice == null ? "Precio no disponible" : formatAmount(dish.sellingPrice)}
           </p>
         </div>
-        {description && (
-          <p className="font-body text-sm leading-relaxed text-foreground">
-            {description}
-          </p>
-        )}
-        {tags && tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <MenuBadge key={tag} variant="outline">
-                {tag}
-              </MenuBadge>
-            ))}
-          </div>
-        )}
-        {onSelect && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onSelect(item)}
-            className="self-start"
-          >
-            Agregar al pedido
-          </Button>
-        )}
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          {dish.description?.trim() || "Descripción pendiente"}
+        </p>
       </CardContent>
     </Card>
   );

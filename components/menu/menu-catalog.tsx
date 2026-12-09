@@ -1,75 +1,40 @@
-"use client";
+import { MenuItemCard } from "@/components/menu/menu-item-card";
+import type { Dish } from "@/lib/utils/dishes";
 
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger,
-  TabsContent,
-} from "@/components/ui/tabs";
-import { Separator } from "@/components/ui/separator";
-import {
-  MenuItemCard,
-  type MenuItem,
-} from "@/components/menu/menu-item-card";
-
-export interface MenuCategory {
+interface MenuSection {
   id: string;
-  label: string;
-  items: MenuItem[];
+  name?: string;
+  description?: string;
+  dishes: Array<Dish & { id: string }>;
 }
 
-interface MenuCatalogProps {
-  restaurantName: string;
-  tagline: string;
-  categories: MenuCategory[];
-  onSelect?: (item: MenuItem) => void;
-}
-
-export function MenuCatalog({
-  restaurantName,
-  tagline,
-  categories,
-  onSelect,
-}: MenuCatalogProps) {
+export function MenuCatalog({ menus }: { menus: MenuSection[] }) {
   return (
-    <section className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10">
-      <header className="flex flex-col items-center gap-3 text-center">
-        <p className="font-subtitle text-sm font-light uppercase tracking-[0.35em] text-muted-foreground">
-          {tagline}
-        </p>
-        <h1 className="font-title text-4xl text-foreground sm:text-5xl">
-          {restaurantName}
-        </h1>
-        <Separator className="w-24 bg-hub-electric-soft/70" />
-      </header>
-
-      <Tabs defaultValue={categories[0]?.id}>
-        <TabsList className="mx-auto flex h-auto flex-wrap justify-center gap-1 bg-muted/60 p-1">
-          {categories.map((category) => (
-            <TabsTrigger
-              key={category.id}
-              value={category.id}
-              className="font-subtitle h-7 uppercase tracking-[0.2em]"
-            >
-              {category.label}
-            </TabsTrigger>
+    <>
+      <nav aria-label="Menús de la carta" className="sticky top-14 z-20 border-y border-border bg-background/95 backdrop-blur">
+        <ul className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
+          {menus.map((menu) => (
+            <li key={menu.id} className="shrink-0">
+              <a href={`#menu-${menu.id}`} className="block rounded-full border px-4 py-1.5 text-sm font-medium hover:border-primary hover:bg-muted">
+                {menu.name || "Menú"}
+              </a>
+            </li>
           ))}
-        </TabsList>
-
-        {categories.map((category) => (
-          <TabsContent key={category.id} value={category.id}>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {category.items.map((item) => (
-                <MenuItemCard
-                  key={item.id}
-                  item={item}
-                  onSelect={onSelect}
-                />
-              ))}
+        </ul>
+      </nav>
+      <div className="mx-auto w-full max-w-6xl space-y-12 px-4 py-8 sm:px-6">
+        {menus.map((menu) => (
+          <section key={menu.id} id={`menu-${menu.id}`} className="scroll-mt-32" aria-labelledby={`titulo-${menu.id}`}>
+            <div className="mb-5 space-y-2 border-b border-border pb-4">
+              <h2 id={`titulo-${menu.id}`} className="font-title text-3xl">{menu.name || "Menú"}</h2>
+              {menu.description && <p className="text-sm text-muted-foreground">{menu.description}</p>}
             </div>
-          </TabsContent>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {menu.dishes.map((dish) => <MenuItemCard key={dish.id} dish={dish} />)}
+            </div>
+          </section>
         ))}
-      </Tabs>
-    </section>
+      </div>
+    </>
   );
 }
